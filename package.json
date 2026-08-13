@@ -1,0 +1,41 @@
+{
+  "name": "fullstack-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fullstack application template with login",
+  "workspaces": [
+    "common",
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "start": "docker compose up -d && concurrently \"bun run start:backend\" \"bun run start:frontend\"; docker compose down",
+    "start:backend": "bun run --cwd backend start",
+    "start:frontend": "bun run --cwd frontend start",
+    "build": "bun run --cwd common build && bun run --cwd backend build && bun run --cwd frontend build",
+    "compile": "bun run --cwd common compile && bun run --cwd backend compile && bun run --cwd frontend compile",
+    "test": "bun run --cwd common test && bun run --cwd backend test && bun run --cwd frontend test",
+    "lint": "bun run --cwd common lint && bun run --cwd backend lint && bun run --cwd frontend lint",
+    "validate": "bun run compile && bun run test",
+    "prepare": "husky"
+  },
+  "author": "Softwarecrafters.io",
+  "license": "MIT",
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "8.58.0",
+    "@typescript-eslint/parser": "8.58.0",
+    "concurrently": "9.2.1",
+    "eslint": "10.1.0",
+    "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-prettier": "5.5.5",
+    "husky": "9.1.7",
+    "lint-staged": "16.4.0",
+    "prettier": "3.8.1"
+  },
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ]
+  }
+}

@@ -1,0 +1,289 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  padding: 32px 0;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.headerInfo {
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text-color);
+  margin: 0 0 8px 0;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  font-size: 1rem;
+  color: var(--text-secondary-color);
+  margin: 0;
+}
+
+.filterBar {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 24px;
+}
+
+.searchInput {
+  flex: 1;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.9375rem;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background-color: var(--bg-code-color);
+  color: var(--text-color);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.searchInput:focus {
+  border-color: var(--link-color);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--link-color) 15%, transparent);
+}
+
+.searchInput::placeholder {
+  color: var(--text-secondary-color);
+}
+
+.filterSelect {
+  padding: 0.625rem 0.875rem;
+  font-size: 0.9375rem;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background-color: var(--bg-code-color);
+  color: var(--text-color);
+  outline: none;
+  min-width: 140px;
+  cursor: pointer;
+}
+
+.card {
+  width: 100%;
+  padding: 24px;
+  background-color: var(--bg-code-color);
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  box-sizing: border-box;
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.cardTitle {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.userList {
+  display: flex;
+  flex-direction: column;
+}
+
+.userListHeader {
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.columnHeader {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05rem;
+  color: var(--text-secondary-color);
+}
+
+.columnUser {
+  composes: columnHeader;
+  flex: 1;
+}
+
+.columnRole {
+  composes: columnHeader;
+  flex: 1;
+  text-align: center;
+}
+
+.columnActions {
+  composes: columnHeader;
+  flex: 0 0 5rem;
+  text-align: right;
+}
+
+.userCard {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-color);
+  transition: background-color 0.15s;
+}
+
+.userCard:hover {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.userInfo {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.userEmail {
+  font-size: 0.95rem;
+  color: var(--text-color);
+}
+
+.userSeparator {
+  color: var(--text-secondary-color);
+  opacity: 0.4;
+}
+
+.userName {
+  font-size: 0.95rem;
+  color: var(--text-secondary-color);
+}
+
+.roleColumn {
+  flex: 1;
+  text-align: center;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border-radius: 9999px;
+  text-transform: capitalize;
+}
+
+.badgeAdmin {
+  composes: badge;
+  background-color: var(--badge-admin-bg);
+  color: var(--badge-admin-color);
+  border: 1px solid color-mix(in srgb, var(--badge-admin-color) 30%, transparent);
+}
+
+.badgeMember {
+  composes: badge;
+  background-color: var(--badge-member-bg);
+  color: var(--badge-member-color);
+  border: 1px solid color-mix(in srgb, var(--badge-member-color) 30%, transparent);
+}
+
+.actions {
+  flex: 0 0 5rem;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.button {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.buttonPrimary {
+  composes: button;
+  background-color: var(--button-bg-color);
+  color: var(--button-text-color);
+}
+
+.buttonPrimary:hover:not(:disabled) {
+  opacity: 0.8;
+}
+
+.buttonIcon {
+  padding: 0.4rem;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary-color);
+  cursor: pointer;
+  border-radius: 4px;
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.buttonIcon:hover {
+  color: var(--text-color);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.buttonIconDanger {
+  composes: buttonIcon;
+}
+
+.buttonIconDanger:hover {
+  color: var(--error-color);
+  background-color: var(--error-bg);
+}
+
+.button:disabled,
+.buttonIcon:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.error {
+  color: var(--error-color);
+  font-size: 0.9rem;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.loading {
+  color: var(--text-secondary-color);
+  font-size: 1rem;
+  text-align: center;
+  padding: 2rem;
+}
+
+.empty {
+  color: var(--text-secondary-color);
+  font-size: 0.95rem;
+  text-align: center;
+  padding: 2rem;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 16px;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .filterBar {
+    flex-direction: column;
+  }
+
+  .filterSelect {
+    min-width: unset;
+  }
+}
