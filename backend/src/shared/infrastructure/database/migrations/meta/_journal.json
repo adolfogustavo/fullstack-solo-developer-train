@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1775309735830,
+      "tag": "0000_complex_zaran",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1775320813808,
+      "tag": "0001_jazzy_skullbuster",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1775731928407,
+      "tag": "0002_add-users-created-at",
+      "breakpoints": true
+    }
+  ]
+}

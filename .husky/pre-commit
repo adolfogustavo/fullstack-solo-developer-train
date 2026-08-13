@@ -1,0 +1,4 @@
+export PATH="$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+
+bunx lint-staged
+bun run compile
