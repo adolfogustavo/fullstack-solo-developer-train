@@ -1,0 +1,12 @@
+node_modules
+lib
+.idea
+coverage
+.DS_Store
+.crafter
+playwright-report
+test-results
+.playwright-mcp
+.cursor
+.env
+backend/.env
