@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Maybe } from '@app/common/src/Maybe';
+import type { OrderType } from '@app/common/src/criteria/Order';
 import type { UserDTO } from '../../../application/UserDTO';
 
 interface AdminPanelState {
@@ -7,7 +8,11 @@ interface AdminPanelState {
   editingUser: Maybe<UserDTO>;
   deletingUser: Maybe<UserDTO>;
   searchText: string;
+  debouncedSearchText: string;
   roleFilter: Maybe<string>;
+  page: number;
+  orderBy: Maybe<string>;
+  orderType: OrderType;
 }
 
 const initialState: AdminPanelState = {
@@ -15,7 +20,11 @@ const initialState: AdminPanelState = {
   editingUser: Maybe.none(),
   deletingUser: Maybe.none(),
   searchText: '',
+  debouncedSearchText: '',
   roleFilter: Maybe.none(),
+  page: 1,
+  orderBy: Maybe.none(),
+  orderType: 'NONE',
 };
 
 export function useUsersPanel() {
@@ -30,8 +39,20 @@ export function useUsersPanel() {
   const openDeleteDialog = (user: UserDTO) => setState((s) => ({ ...s, deletingUser: Maybe.some(user) }));
   const closeDeleteDialog = () => setState((s) => ({ ...s, deletingUser: Maybe.none() }));
 
-  const setSearchText = (searchText: string) => setState((s) => ({ ...s, searchText }));
-  const setRoleFilter = (role: Maybe<string>) => setState((s) => ({ ...s, roleFilter: role }));
+  const setSearchText = (searchText: string) => setState((s) => ({ ...s, searchText, page: 1 }));
+  const commitSearchText = (searchText: string) => setState((s) => ({ ...s, debouncedSearchText: searchText }));
+  const setRoleFilter = (role: Maybe<string>) => setState((s) => ({ ...s, roleFilter: role, page: 1 }));
+
+  const setPage = (page: number) => setState((s) => ({ ...s, page }));
+  const nextPage = () => setState((s) => ({ ...s, page: s.page + 1 }));
+  const previousPage = () => setState((s) => ({ ...s, page: Math.max(1, s.page - 1) }));
+
+  const toggleSort = (field: string) =>
+    setState((s) => {
+      const isSameField = s.orderBy.isSome() && s.orderBy.getOrThrow() === field;
+      const orderType: OrderType = isSameField && s.orderType === 'ASC' ? 'DESC' : 'ASC';
+      return { ...s, orderBy: Maybe.some(field), orderType, page: 1 };
+    });
 
   return {
     isCreateModalOpen: state.isCreateModalOpen,
@@ -40,7 +61,11 @@ export function useUsersPanel() {
     editingUser: state.editingUser,
     deletingUser: state.deletingUser,
     searchText: state.searchText,
+    debouncedSearchText: state.debouncedSearchText,
     roleFilter: state.roleFilter,
+    page: state.page,
+    orderBy: state.orderBy,
+    orderType: state.orderType,
     openCreateModal,
     closeCreateModal,
     openEditModal,
@@ -48,6 +73,11 @@ export function useUsersPanel() {
     openDeleteDialog,
     closeDeleteDialog,
     setSearchText,
+    commitSearchText,
     setRoleFilter,
+    setPage,
+    nextPage,
+    previousPage,
+    toggleSort,
   };
 }

@@ -79,7 +79,65 @@ describe('The Admin API', () => {
 
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.length).toBeGreaterThanOrEqual(1);
+    expect(body.data.length).toBeGreaterThanOrEqual(1);
+    expect(body.pagination).toMatchObject({ page: 1, pageSize: 20 });
+  });
+
+  it('admin can filter users by search text and role', async () => {
+    const adminToken = await loginAsAdmin();
+    await postJson(
+      ApiRoutes.Users.Create,
+      { email: 'searchable-admin@example.com', name: 'Searchable Admin', role: 'admin' },
+      { Authorization: `Bearer ${adminToken}` }
+    );
+    await postJson(
+      ApiRoutes.Users.Create,
+      { email: 'other-member@example.com', name: 'Other Member', role: 'member' },
+      { Authorization: `Bearer ${adminToken}` }
+    );
+
+    const res = await app.request(`${ApiRoutes.Users.List}?search=searchable&role=admin`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.data).toHaveLength(1);
+    expect(body.data[0].email).toBe('searchable-admin@example.com');
+  });
+
+  it('admin can page through the users list', async () => {
+    const adminToken = await loginAsAdmin();
+    for (let index = 0; index < 3; index++) {
+      await postJson(
+        ApiRoutes.Users.Create,
+        { email: `paged${index}@example.com`, name: `Paged ${index}` },
+        { Authorization: `Bearer ${adminToken}` }
+      );
+    }
+
+    const res = await app.request(`${ApiRoutes.Users.List}?page=1&pageSize=2`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.data).toHaveLength(2);
+    expect(body.pagination).toMatchObject({ page: 1, pageSize: 2 });
+    expect(body.pagination.total).toBeGreaterThanOrEqual(3);
+  });
+
+  it('falls back to default paging when page or pageSize is invalid', async () => {
+    const adminToken = await loginAsAdmin();
+
+    const res = await app.request(`${ApiRoutes.Users.List}?page=not-a-number&pageSize=-5`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.pagination.page).toBe(1);
+    expect(body.pagination.pageSize).toBe(20);
   });
 
   it('admin can change user role', async () => {
