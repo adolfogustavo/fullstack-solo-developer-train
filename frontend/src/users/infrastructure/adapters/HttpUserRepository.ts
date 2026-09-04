@@ -4,9 +4,13 @@ import { Email } from '../../domain/value-objects/Email';
 import { UserRole } from '../../domain/value-objects/UserRole';
 import { Id } from '../../../shared/domain/value-objects/Id';
 import { Maybe } from '@app/common/src/Maybe';
+import { Criteria } from '@app/common/src/criteria/Criteria';
+import type { PaginatedResult } from '@app/common/src/criteria/PaginatedResult';
 import { AuthenticatedHttpClient } from '../../../shared/infrastructure/http/AuthenticatedHttpClient';
 import { ApiRoutes } from '@app/common/src/api/routes';
+import type { ListUsersResponse } from '@app/common/src/api/contracts/users';
 import type { UserDTO } from '@app/common/src/api/contracts/users';
+import { UserFilterField } from '@app/common/src/criteria/UserFilterField';
 
 export class HttpUserRepository implements UserRepository {
   constructor(private authenticatedClient: AuthenticatedHttpClient) {}
@@ -31,8 +35,32 @@ export class HttpUserRepository implements UserRepository {
   }
 
   async findAll(): Promise<User[]> {
-    const dtos = await this.authenticatedClient.get<UserDTO[]>(ApiRoutes.Users.List);
-    return dtos.map((dto) => this.toDomain(dto));
+    const response = await this.authenticatedClient.get<ListUsersResponse>(ApiRoutes.Users.List);
+    return response.data.map((dto) => this.toDomain(dto));
+  }
+
+  async matching(criteria: Criteria): Promise<PaginatedResult<User>> {
+    const response = await this.authenticatedClient.get<ListUsersResponse>(
+      `${ApiRoutes.Users.List}?${this.toQueryString(criteria)}`
+    );
+    return {
+      data: response.data.map((dto) => this.toDomain(dto)),
+      pagination: response.pagination,
+    };
+  }
+
+  private toQueryString(criteria: Criteria): string {
+    const params = new URLSearchParams();
+    criteria.filters
+      .filter((filter) => filter.field === UserFilterField.Search || filter.field === UserFilterField.Role)
+      .forEach((filter) => params.set(filter.field, filter.value));
+    if (criteria.order.orderBy.isSome()) {
+      params.set('orderBy', criteria.order.orderBy.getOrThrow());
+      params.set('orderType', criteria.order.orderType);
+    }
+    params.set('page', String(criteria.page));
+    params.set('pageSize', String(criteria.pageSize));
+    return params.toString();
   }
 
   async delete(id: Id): Promise<void> {
